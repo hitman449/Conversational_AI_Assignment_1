@@ -28,5 +28,21 @@
   ["cancel this request", "cancel"],
   ["good afternoon", "greet"],
   ["what can this assistant do", "help"],
-  ["who is the prime minister", "out_of_scope"]
+  ["who is the prime minister", "out_of_scope"],
+  ["ORD-1002 ka status batao", "order_status"],
+  ["order 1001 kahan tak pahuncha", "order_status"],
+  ["saare orders dikhao", "list_orders"],
+  ["naya order banao 3 vases ke liye", "create_order"],
+  ["weaving ho gaya ORD-1002 ka", "complete_stage"],
+  ["dyeing complete kar do", "complete_stage"],
+  ["QC pass ho gaya", "record_qc"],
+  ["final inspection fail hua", "record_qc"],
+  ["2 kg silk yarn use hua", "log_material"],
+  ["zari thread kitna bacha hai", "check_stock"],
+  ["kaun se orders adhoore hain", "flag_incomplete"],
+  ["ORD-1003 bhej do", "dispatch_order"],
+  ["haan", "affirm"],
+  ["nahi", "deny"],
+  ["rehne do", "cancel"],
+  ["any order stuck?", "flag_incomplete"]
 ]

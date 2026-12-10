@@ -35,7 +35,8 @@
     "mark it done", "complete the painting stage", "moulding finished", "we finished the drying stage for 1001",
     "set stage done", "update ORD-1001 painting completed", "the polishing is done",
     "mark yarn preparation complete for ORD-1005", "mark the next stage done", "stage completed",
-    "close the framing stage", "we are done with glazing and firing", "complete next step for ORD-1001"
+    "close the framing stage", "we are done with glazing and firing", "complete next step for ORD-1001",
+    "painting ho gaya", "moulding ho gaya ORD-1001 ka", "stage khatam ho gaya", "polishing poora ho gaya", "drying done ho gaya"
   ],
   "record_qc": [
     "colour fastness test passed for ORD-1002", "qc passed", "quality check failed for ORD-1001",
@@ -55,27 +56,33 @@
   "check_stock": [
     "how much zari thread is left", "stock of silk yarn", "check inventory", "do we have enough glaze",
     "material stock levels", "what materials are low", "show inventory", "how many wooden frames remain",
-    "is beeswax in stock", "remaining clay", "stock report", "which materials need reorder"
+    "is beeswax in stock", "remaining clay", "stock report", "which materials need reorder",
+    "silk yarn kitna bacha hai", "glaze kitna hai stock mein", "stock kitna hai", "beeswax bacha hai kya"
   ],
   "flag_incomplete": [
     "which orders have missing steps", "show incomplete orders", "any orders with pending quality checks",
     "flag orders at risk", "what is blocking production", "which orders failed qc",
     "orders missing inspections", "show problems", "anything overdue or incomplete",
-    "which orders are not ready", "list blocked orders", "quality issues today", "audit all orders"
+    "which orders are not ready", "list blocked orders", "quality issues today", "audit all orders",
+    "kaun se orders atke hue hain", "pending kaam wale orders dikhao", "which orders are stuck", "anything stuck in production", "orders jinka qc baaki hai"
   ],
   "dispatch_order": [
     "dispatch ORD-1003", "ship order 1003", "send ORD-1004 to the customer", "mark it ready to ship",
     "dispatch it", "book courier for order 1001", "release order 1003 for delivery",
-    "can we ship ORD-1002", "send it out", "dispatch the dhokra order", "ship it now"
+    "can we ship ORD-1002", "send it out", "dispatch the dhokra order", "ship it now",
+    "ORD-1004 bhej do", "order customer ko bhej do", "isko ship kar do", "dispatch kar do"
   ],
   "affirm": [
-    "yes", "yes please", "confirm", "go ahead", "sure", "ok do it", "correct", "approve", "yep", "that's right", "approved"
+    "yes", "yes please", "confirm", "go ahead", "sure", "ok do it", "correct", "approve", "yep", "that's right", "approved",
+    "haan", "haan ji", "ji haan", "theek hai", "kar do"
   ],
   "deny": [
-    "no", "nope", "don't", "not now", "wrong", "no thanks", "reject", "do not proceed", "hold off"
+    "no", "nope", "don't", "not now", "wrong", "no thanks", "reject", "do not proceed", "hold off",
+    "nahi", "nahi chahiye", "mat karo", "abhi nahi"
   ],
   "cancel": [
-    "cancel", "stop", "never mind", "forget it", "start over", "reset", "abort", "cancel that"
+    "cancel", "stop", "never mind", "forget it", "start over", "reset", "abort", "cancel that",
+    "rehne do", "chhodo", "band karo", "cancel kar do"
   ],
   "out_of_scope": [
     "what's the weather in bengaluru", "tell me a joke", "who won the cricket match", "book a flight",

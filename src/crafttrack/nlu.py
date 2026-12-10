@@ -54,6 +54,8 @@ EXACT = {
     "confirm": "affirm", "approve": "affirm", "approved": "affirm", "sure": "affirm", "go ahead": "affirm",
     "no": "deny", "n": "deny", "nope": "deny", "reject": "deny", "don't": "deny",
     "cancel": "cancel", "stop": "cancel", "reset": "cancel", "never mind": "cancel", "abort": "cancel",
+    "haan": "affirm", "haan ji": "affirm", "ji": "affirm", "theek hai": "affirm", "nahi": "deny", "na": "deny",
+    "rehne do": "cancel", "chhodo": "cancel",
     "help": "help", "hi": "greet", "hello": "greet", "bye": "goodbye", "exit": "goodbye", "quit": "goodbye",
 }
 
