@@ -1,0 +1,15 @@
+digraph D {
+  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=9, shape=plaintext]; edge [arrowhead=crow, arrowtail=none, fontsize=8];
+  label="SQLite data model"; labelloc=t; fontsize=13;
+  craft [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#F4ECF7"><tr><td><b>craft_types</b></td></tr><tr><td align="left">code PK<br align="left"/>name<br align="left"/>aliases</td></tr></table>>];
+  tmpl [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#F4ECF7"><tr><td><b>stage_templates</b></td></tr><tr><td align="left">craft_code FK, seq PK<br align="left"/>stage_name<br align="left"/>qc_checkpoint (nullable)</td></tr></table>>];
+  mat [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#F4ECF7"><tr><td><b>materials</b></td></tr><tr><td align="left">name PK<br align="left"/>unit, stock CHECK&gt;=0<br align="left"/>reorder_level</td></tr></table>>];
+  cm [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#F4ECF7"><tr><td><b>craft_materials</b></td></tr><tr><td align="left">craft_code FK<br align="left"/>material FK</td></tr></table>>];
+  ord [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#FFF4E0"><tr><td><b>orders</b></td></tr><tr><td align="left">order_id PK<br align="left"/>customer_ref (synthetic)<br align="left"/>craft_code FK, quantity<br align="left"/>due_date, status</td></tr></table>>];
+  os [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#FFF4E0"><tr><td><b>order_stages</b></td></tr><tr><td align="left">order_id FK, seq PK<br align="left"/>stage_name<br align="left"/>status, completed_at</td></tr></table>>];
+  qc [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#FFF4E0"><tr><td><b>quality_checks</b></td></tr><tr><td align="left">id PK, order_id FK, seq<br align="left"/>checkpoint, result pass|fail<br align="left"/>notes, checked_at</td></tr></table>>];
+  mu [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#FFF4E0"><tr><td><b>material_usage</b></td></tr><tr><td align="left">id PK, order_id FK<br align="left"/>material FK, qty&gt;0</td></tr></table>>];
+  al [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#E8F1FB"><tr><td><b>action_log</b></td></tr><tr><td align="left">id, ts, session_id<br align="left"/>action, params<br align="left"/>status, message</td></tr></table>>];
+  ds [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#E8F1FB"><tr><td><b>dialogue_sessions</b></td></tr><tr><td align="left">session_id PK<br align="left"/>state_json, updated_at</td></tr></table>>];
+  craft -> tmpl; craft -> cm; mat -> cm; craft -> ord; ord -> os; ord -> qc; ord -> mu; mat -> mu;
+}

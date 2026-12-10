@@ -1,0 +1,62 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/g68
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 51 items
+
+tests/test_dialogue.py::test_S1_order_status PASSED                      [  1%]
+tests/test_dialogue.py::test_S2_blocked_stage_explains_reason PASSED     [  3%]
+tests/test_dialogue.py::test_S3_create_order_slot_filling PASSED         [  5%]
+tests/test_dialogue.py::test_S4_record_qc_and_progress PASSED            [  7%]
+tests/test_dialogue.py::test_S5_flag_incomplete PASSED                   [  9%]
+tests/test_dialogue.py::test_S6_dispatch_needs_approval_then_simulated PASSED [ 11%]
+tests/test_dialogue.py::test_MT1_context_carried_without_repeating_order PASSED [ 13%]
+tests/test_dialogue.py::test_MT2_no_re_asking_previously_given_slots PASSED [ 15%]
+tests/test_dialogue.py::test_MT3_state_persists_across_restart PASSED    [ 17%]
+tests/test_dialogue.py::test_MT4_proposed_stage_requires_confirmation PASSED [ 19%]
+tests/test_dialogue.py::test_N1_unknown_order_recovers PASSED            [ 21%]
+tests/test_dialogue.py::test_N2_wrong_material_for_craft PASSED          [ 23%]
+tests/test_dialogue.py::test_N3_unavailable_tool PASSED                  [ 25%]
+tests/test_dialogue.py::test_N4_empty_long_gibberish_and_out_of_scope PASSED [ 27%]
+tests/test_dialogue.py::test_N5_ambiguous_request_asks_clarification PASSED [ 29%]
+tests/test_dialogue.py::test_N6_invalid_stage_name_lists_valid_ones PASSED [ 31%]
+tests/test_dialogue.py::test_N7_past_due_date_rejected_and_reasked PASSED [ 33%]
+tests/test_dialogue.py::test_N8_cancel_mid_slot_filling PASSED           [ 35%]
+tests/test_dialogue.py::test_N9_repeated_unclear_answers_drop_task PASSED [ 37%]
+tests/test_nlu.py::test_holdout_intent_accuracy PASSED                   [ 39%]
+tests/test_nlu.py::test_entities[status of ORD-1002-expected0] PASSED    [ 41%]
+tests/test_nlu.py::test_entities[used 2 kg silk yarn on ORD-1002-expected1] PASSED [ 43%]
+tests/test_nlu.py::test_entities[new order for 3 blue pottery vases due 20 december for CUST-40-expected2] PASSED [ 45%]
+tests/test_nlu.py::test_entities[colour fastness test passed for ORD-1002-expected3] PASSED [ 47%]
+tests/test_nlu.py::test_entities[final inspection failed because frame joint loose-expected4] PASSED [ 49%]
+tests/test_nlu.py::test_entities[Mark weving done for 1002-expected5] PASSED [ 50%]
+tests/test_nlu.py::test_entities[mark it done-expected6] PASSED          [ 52%]
+tests/test_nlu.py::test_order_number_not_read_as_quantity PASSED         [ 54%]
+tests/test_nlu.py::test_parse_date[2026-12-20-expected0] PASSED          [ 56%]
+tests/test_nlu.py::test_parse_date[20/12/2026-expected1] PASSED          [ 58%]
+tests/test_nlu.py::test_parse_date[due 15 jan-expected2] PASSED          [ 60%]
+tests/test_nlu.py::test_parse_date[dec 24-expected3] PASSED              [ 62%]
+tests/test_nlu.py::test_parse_date[tomorrow-expected4] PASSED            [ 64%]
+tests/test_nlu.py::test_parse_date[in 10 days-expected5] PASSED          [ 66%]
+tests/test_nlu.py::test_parse_date[next week-expected6] PASSED           [ 68%]
+tests/test_nlu.py::test_parse_date[31/02/2026-None] PASSED               [ 70%]
+tests/test_nlu.py::test_gibberish_is_low_confidence PASSED               [ 72%]
+tests/test_rules_tools.py::test_seed_loaded PASSED                       [ 74%]
+tests/test_rules_tools.py::test_create_order_copies_stage_template PASSED [ 76%]
+tests/test_rules_tools.py::test_r1_stage_order_enforced PASSED           [ 78%]
+tests/test_rules_tools.py::test_r2_missing_qc_blocks_next_stage PASSED   [ 80%]
+tests/test_rules_tools.py::test_r3_qc_only_after_stage_done PASSED       [ 82%]
+tests/test_rules_tools.py::test_r4_material_rules PASSED                 [ 84%]
+tests/test_rules_tools.py::test_r5_dispatch_requires_everything PASSED   [ 86%]
+tests/test_rules_tools.py::test_r7_new_order_validation PASSED           [ 88%]
+tests/test_rules_tools.py::test_incomplete_orders_flagged_failed_first PASSED [ 90%]
+tests/test_rules_tools.py::test_failed_action_changes_nothing_and_is_logged PASSED [ 92%]
+tests/test_rules_tools.py::test_qc_fail_then_pass_updates_status PASSED  [ 94%]
+tests/test_rules_tools.py::test_material_stock_deducted PASSED           [ 96%]
+tests/test_rules_tools.py::test_dispatch_two_step_statuses PASSED        [ 98%]
+tests/test_rules_tools.py::test_unavailable_courier_tool_fails_gracefully PASSED [100%]
+
+============================== 51 passed in 1.16s ==============================

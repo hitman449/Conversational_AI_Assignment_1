@@ -1,0 +1,24 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#FFFFFF"]; edge [fontname="Helvetica", fontsize=9];
+  label="CraftTrack - high-level architecture (Group 68)"; labelloc=t; fontsize=14;
+  user [label="Workshop user\n(supervisor / QC inspector /\nproduction coordinator)", shape=ellipse, fillcolor="#F2F2F2"];
+  subgraph cluster_ui { label="Presentation (Member 4)"; style="rounded,dashed"; color="#888888";
+    ui [label="Streamlit chat UI\napp.py", fillcolor="#E8F1FB"]; cli [label="CLI\ncli.py", fillcolor="#E8F1FB"]; }
+  subgraph cluster_core { label="Conversation core"; style="rounded,dashed"; color="#888888";
+    dm [label="Dialogue manager\ndialogue.py (M4)\nframes, slot filling,\ncontext, confirmations", fillcolor="#FFF4E0"];
+    nlu [label="NLU (M1)\nnlu.py\nTF-IDF + LogReg intents\nregex/fuzzy entities, dates", fillcolor="#E9F7EF"];
+    nlg [label="NLG (M4)\nnlg.py\ntemplates + status tags", fillcolor="#FFF4E0"]; }
+  subgraph cluster_logic { label="Business logic (Member 3)"; style="rounded,dashed"; color="#888888";
+    rules [label="Rules engine\nrules.py\nR1-R7 checks (read-only)", fillcolor="#FDEDEC"];
+    tools [label="Tools / actions\ntools.py\nActionStatus: SUCCESS |\nSIMULATED | FAILED |\nPENDING_APPROVAL", fillcolor="#FDEDEC"];
+    courier [label="Courier service\n(simulated, can be\nforced unavailable)", shape=component, fillcolor="#F2F2F2"]; }
+  subgraph cluster_data { label="Data (Member 2)"; style="rounded,dashed"; color="#888888";
+    dbm [label="Repository\ndb.py", fillcolor="#F4ECF7"]; sqlite [label="SQLite\ncrafttrack.db", shape=cylinder, fillcolor="#F4ECF7"]; seedn [label="Synthetic seed\nseed.py", fillcolor="#F4ECF7"]; }
+  user -> ui [label="message"]; user -> cli; ui -> dm; cli -> dm;
+  dm -> nlu [label="text"]; nlu -> dm [label="intent, conf,\nentities"];
+  nlu -> dbm [label="vocabulary", style=dashed];
+  dm -> rules [label="resolve order/stage"]; dm -> tools [label="execute action"];
+  tools -> rules [label="validate"]; tools -> courier [label="book (sim)"]; tools -> dbm [label="write + audit log"];
+  rules -> dbm [label="read"]; dm -> dbm [label="save/load\nsession state"]; dm -> nlg; nlg -> ui [label="reply"];
+  dbm -> sqlite; seedn -> sqlite;
+}

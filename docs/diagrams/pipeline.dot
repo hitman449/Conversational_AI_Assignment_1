@@ -1,0 +1,23 @@
+digraph P {
+  rankdir=TB; fontname="Helvetica"; node [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#FFFFFF"]; edge [fontname="Helvetica", fontsize=9];
+  label="User-to-response pipeline (one turn)"; labelloc=t; fontsize=13;
+  in [label="User message", shape=ellipse, fillcolor="#F2F2F2"];
+  pre [label="1. Pre-processing\nempty / >500 chars guard, strip"];
+  nlu [label="2. NLU\nintent classifier (conf < 0.35 -> 'unclear')\nentity extraction (order, craft, stage,\ncheckpoint, material, qty, date, pass/fail)", fillcolor="#E9F7EF"];
+  conf [label="3. Open confirmation?", shape=diamond, fillcolor="#FFF4E0"];
+  exec1 [label="yes -> execute proposed action\nno -> abandon (nothing changed)"];
+  slot [label="4. Open slot-filling frame?\nfill missing slot unless\nuser clearly changed topic", shape=diamond, fillcolor="#FFF4E0"];
+  newf [label="5. New frame from intent\n(info intents answered directly)"];
+  ctx [label="6. Context resolution\norder_id <- message or active_order\nstage/checkpoint -> sequence no."];
+  miss [label="Missing slot?", shape=diamond, fillcolor="#FFF4E0"];
+  ask [label="Ask ONE targeted question\n(with valid options)"];
+  rule [label="7. Rules engine check (R1-R7)", fillcolor="#FDEDEC"];
+  tool [label="8. Tool execution\n+ audit log", fillcolor="#FDEDEC"];
+  gen [label="9. NLG: status tag + message\n+ next-step hint"];
+  save [label="10. Persist dialogue state\n(SQLite dialogue_sessions)", fillcolor="#F4ECF7"];
+  out [label="Reply", shape=ellipse, fillcolor="#F2F2F2"];
+  in -> pre -> nlu -> conf; conf -> exec1 [label="yes"]; conf -> slot [label="no"];
+  slot -> ctx [label="filled"]; slot -> newf [label="none / switch"]; newf -> ctx; ctx -> miss;
+  miss -> ask [label="yes"]; miss -> rule [label="no"]; exec1 -> rule; rule -> tool [label="ok"]; rule -> gen [label="blocked:\nFAILED + reasons"];
+  tool -> gen; ask -> save; gen -> save -> out;
+}

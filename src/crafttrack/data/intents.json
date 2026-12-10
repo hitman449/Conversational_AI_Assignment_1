@@ -1,0 +1,85 @@
+{
+  "greet": [
+    "hi", "hello", "hey there", "good morning", "namaste", "hello assistant", "hi crafttrack", "good evening"
+  ],
+  "goodbye": [
+    "bye", "goodbye", "see you", "that's all thanks", "exit", "quit", "thanks bye", "done for today"
+  ],
+  "help": [
+    "help", "what can you do", "how do I use this", "show me the commands", "what are your features",
+    "i need help", "what can I ask you", "options please", "guide me"
+  ],
+  "order_status": [
+    "what is the status of ORD-1002", "status of order 1003", "how is ORD-1001 progressing",
+    "where is order 1004", "show me ORD-1005", "check order 1002", "progress of the saree order",
+    "tell me about ORD-1003", "what stage is ORD-1001 at", "how far along is it",
+    "give me details of order 1001", "what's happening with ORD-1004", "is ORD-1002 on track",
+    "what's left on that order", "show status", "how is it going with order 1005",
+    "what is pending for ORD-1001", "status please"
+  ],
+  "list_orders": [
+    "list all orders", "show all orders", "what orders do we have", "list orders",
+    "show me every open order", "which orders are in production", "all current orders",
+    "give me the order list", "what's in the pipeline", "orders overview"
+  ],
+  "create_order": [
+    "create a new order", "new order for 3 blue pottery vases due 20 december",
+    "add an order for 2 silk sarees", "place an order for 5 dhokra figurines due next week",
+    "book a madhubani painting order", "i want to create an order", "new order",
+    "register an order for 10 vases for customer CUST-40", "start a new saree order due 2026-12-30",
+    "take an order of 4 paintings", "add order", "open a new production order",
+    "customer wants 6 brass figurines by 15 jan", "make a new order for pottery"
+  ],
+  "complete_stage": [
+    "mark weaving done for ORD-1002", "dyeing is complete on order 1005", "finished warping for ORD-1002",
+    "mark it done", "complete the painting stage", "moulding finished", "we finished the drying stage for 1001",
+    "set stage done", "update ORD-1001 painting completed", "the polishing is done",
+    "mark yarn preparation complete for ORD-1005", "mark the next stage done", "stage completed",
+    "close the framing stage", "we are done with glazing and firing", "complete next step for ORD-1001"
+  ],
+  "record_qc": [
+    "colour fastness test passed for ORD-1002", "qc passed", "quality check failed for ORD-1001",
+    "record QC pass for dyeing", "final inspection failed because of frame joint loose",
+    "crack check ok for order 1001", "inspection passed", "log a quality check",
+    "the glaze check failed, bubbles on surface", "QC fail on weaving", "quality check result pass",
+    "record inspection result", "wax detail check passed for ORD-1003", "final inspection passed on ORD-1004",
+    "it failed quality", "mark qc as passed", "the pieces passed inspection"
+  ],
+  "log_material": [
+    "used 2 kg silk yarn on ORD-1002", "log 3 litres of natural dye for order 1005",
+    "consumed 500 g cobalt oxide pigment for ORD-1001", "record material usage",
+    "we used 4 sheets of handmade paper", "add 1 spool zari thread to ORD-1002",
+    "log 10 kg quartz clay mix", "material used 2 kg brass scrap for 1003", "used some beeswax",
+    "log material for this order", "took 1.5 kg silk yarn", "deduct 2 wooden frames for ORD-1004"
+  ],
+  "check_stock": [
+    "how much zari thread is left", "stock of silk yarn", "check inventory", "do we have enough glaze",
+    "material stock levels", "what materials are low", "show inventory", "how many wooden frames remain",
+    "is beeswax in stock", "remaining clay", "stock report", "which materials need reorder"
+  ],
+  "flag_incomplete": [
+    "which orders have missing steps", "show incomplete orders", "any orders with pending quality checks",
+    "flag orders at risk", "what is blocking production", "which orders failed qc",
+    "orders missing inspections", "show problems", "anything overdue or incomplete",
+    "which orders are not ready", "list blocked orders", "quality issues today", "audit all orders"
+  ],
+  "dispatch_order": [
+    "dispatch ORD-1003", "ship order 1003", "send ORD-1004 to the customer", "mark it ready to ship",
+    "dispatch it", "book courier for order 1001", "release order 1003 for delivery",
+    "can we ship ORD-1002", "send it out", "dispatch the dhokra order", "ship it now"
+  ],
+  "affirm": [
+    "yes", "yes please", "confirm", "go ahead", "sure", "ok do it", "correct", "approve", "yep", "that's right", "approved"
+  ],
+  "deny": [
+    "no", "nope", "don't", "not now", "wrong", "no thanks", "reject", "do not proceed", "hold off"
+  ],
+  "cancel": [
+    "cancel", "stop", "never mind", "forget it", "start over", "reset", "abort", "cancel that"
+  ],
+  "out_of_scope": [
+    "what's the weather in bengaluru", "tell me a joke", "who won the cricket match", "book a flight",
+    "what is the capital of france", "play some music", "write me a poem", "how do I cook biryani",
+    "what's the share price of tata", "translate this to hindi"
+  ]
+}
