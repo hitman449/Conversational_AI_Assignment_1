@@ -47,7 +47,6 @@ Data model:
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env                                     # optional; defaults work
 export PYTHONPATH=src CRAFTTRACK_TODAY=2026-12-10        # fixed date -> reproducible demo
 python -m crafttrack.seed                                # creates data/crafttrack.db
 ```
