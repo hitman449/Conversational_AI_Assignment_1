@@ -103,7 +103,11 @@ def _now() -> str:
 
 
 def connect(path: str | Path = ":memory:") -> sqlite3.Connection:
-    """Open a connection with row access by column name and FK enforcement."""
+    """Open a SQLite connection for the data-access functions.
+
+    File-backed databases get a parent directory if needed. Rows support both
+    numeric and column-name access, and foreign-key constraints are enabled.
+    """
     if str(path) != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path), check_same_thread=False)
@@ -219,6 +223,38 @@ def mark_stage_done(conn, order_id: str, seq: int) -> None:
         )
 
 
+def material_usage_for_order(conn, order_id: str) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT material, SUM(qty) AS total FROM material_usage WHERE order_id = ? "
+        "GROUP BY material ORDER BY material",
+        (order_id,),
+    ).fetchall()
+
+
+def order_history(conn, order_id: str) -> list[dict]:
+    """Return an order's production events as a timestamp-ordered timeline.
+
+    Each result has ``ts``, ``kind`` (``stage``, ``qc`` or ``material``), and
+    ``detail`` fields. Events are collected from the stage, quality-check, and
+    material-usage records; an order with no recorded events returns an empty list.
+    """
+    rows = conn.execute(
+        """
+        SELECT completed_at AS ts, 'stage' AS kind, stage_name AS detail
+          FROM order_stages WHERE order_id = ? AND status = 'done'
+        UNION ALL
+        SELECT checked_at, 'qc', checkpoint || ': ' || result || COALESCE(' (' || NULLIF(notes, '') || ')', '')
+          FROM quality_checks WHERE order_id = ?
+        UNION ALL
+        SELECT logged_at, 'material', material || ' x ' || qty
+          FROM material_usage WHERE order_id = ?
+        ORDER BY ts
+        """,
+        (order_id, order_id, order_id),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 # ---------------------------------------------------------------- quality checks
 def insert_qc(conn, order_id: str, seq: int, checkpoint: str, result: str, notes: str = "") -> int:
     with conn:
@@ -246,33 +282,6 @@ def record_material_usage(conn, order_id: str, material: str, qty: float) -> Non
             "INSERT INTO material_usage (order_id, material, qty, logged_at) VALUES (?, ?, ?, ?)",
             (order_id, material, qty, _now()),
         )
-
-
-def material_usage_for_order(conn, order_id: str) -> list[sqlite3.Row]:
-    return conn.execute(
-        "SELECT material, SUM(qty) AS total FROM material_usage WHERE order_id = ? "
-        "GROUP BY material ORDER BY material",
-        (order_id,),
-    ).fetchall()
-
-
-def order_history(conn, order_id: str) -> list[dict]:
-    """Chronological timeline of an order: stage completions, QC results and material usage."""
-    rows = conn.execute(
-        """
-        SELECT completed_at AS ts, 'stage' AS kind, stage_name AS detail
-          FROM order_stages WHERE order_id = ? AND status = 'done'
-        UNION ALL
-        SELECT checked_at, 'qc', checkpoint || ': ' || result || COALESCE(' (' || NULLIF(notes, '') || ')', '')
-          FROM quality_checks WHERE order_id = ?
-        UNION ALL
-        SELECT logged_at, 'material', material || ' x ' || qty
-          FROM material_usage WHERE order_id = ?
-        ORDER BY ts
-        """,
-        (order_id, order_id, order_id),
-    ).fetchall()
-    return [dict(r) for r in rows]
 
 
 # ---------------------------------------------------------------- audit + sessions

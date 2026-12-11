@@ -28,6 +28,3 @@ labelled with the module owner in the commit message. The module owners explain 
 - **Member 4 (Dialogue/UI):** Streamlit reruns the script on every interaction, so the example buttons and the chat box feed one
   handler (`chat_input(...) or clicked`); pluralising only countable units avoids "kgs".
   Earlier design point: a bare "ORD-1002" answering "Which order?" continues the open task (`_fills_missing`).
-
-## AI assistance disclosure
-See `docs/AI_ASSISTANCE.md`.
