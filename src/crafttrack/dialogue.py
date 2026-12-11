@@ -32,6 +32,23 @@ from . import config, db, nlg, rules
 from .nlu import NLU, NLUResult
 from .tools import ActionResult, ActionStatus, Tools
 
+_META_EXACT = {
+    "what's next": "next_steps",
+    "whats next": "next_steps",
+    "what next": "next_steps",
+    "next step": "next_steps",
+    "what should i do": "next_steps",
+    "suggested next": "next_steps",
+    "summary": "session_summary",
+    "session summary": "session_summary",
+    "where were we": "session_summary",
+    "repeat": "repeat",
+    "say that again": "repeat",
+    "/state": "state",
+    "/history": "history",
+    "/reset": "reset",
+}
+
 REQUIRED = {
     "order_status": ["order_id"],
     "create_order": ["craft_code", "quantity", "due_date"],
@@ -40,6 +57,7 @@ REQUIRED = {
     "log_material": ["order_id", "material", "quantity"],
     "dispatch_order": ["order_id"],
 }
+# Intents that start (or switch to) a full task rather than filling a slot.
 TASK_INTENTS = set(REQUIRED) | {"list_orders", "flag_incomplete", "check_stock"}
 
 QUESTIONS = {
@@ -62,6 +80,7 @@ class Reply:
     statuses: list[str] = field(default_factory=list)
     context_used: bool = False
     state: dict = field(default_factory=dict)
+    suggestions: list[str] = field(default_factory=list)
 
 
 def new_state(session_id: str) -> dict:
@@ -86,12 +105,25 @@ class DialogueManager:
 
     # ================================================================ public API
     def handle(self, text: str) -> Reply:
+        """Parse one user utterance, update persisted state, and return a Reply."""
         text = (text or "").strip()
+        meta = self._meta_kind(text)
+        if meta == "reset":
+            self.reset()
+            reply = Reply(
+                "Dialogue context cleared (the database is unchanged). How can I help?",
+                "reset", 1.0,
+            )
+            db.save_session(self.conn, self.session_id, self.state)
+            reply.state = {k: v for k, v in self.state.items() if k != "history"}
+            return reply
         self.state["turn"] += 1
         if not text:
             reply = Reply("I didn't catch anything - type a request, or 'help' to see what I can do.", "empty", 0.0)
         elif len(text) > 500:
             reply = Reply("That message is too long for me to process (max 500 characters). Could you shorten it?", "too_long", 0.0)
+        elif meta:
+            reply = self._handle_meta(meta, text)
         else:
             try:
                 reply = self._handle(self.nlu.parse(text))
@@ -119,7 +151,7 @@ class DialogueManager:
         st = self.state
         ent = r.entities
 
-        # an explicitly named, existing order becomes the active order
+        # An explicitly named, existing order becomes the active order for later turns.
         if ent.get("order_id") and db.get_order(self.conn, ent["order_id"]):
             st["active_order"] = ent["order_id"]
 
@@ -358,7 +390,11 @@ class DialogueManager:
         intent = frame["intent"]
         if intent == "order_status":
             p = rules.order_progress(self.conn, s["order_id"])
-            return self._reply(self._ctx_prefix(frame) + nlg.render_progress(p), r, context_used=frame["context_used"])
+            suggestions = [utt for _, utt in nlg.next_actions(p)]
+            return self._reply(
+                self._ctx_prefix(frame) + nlg.render_progress(p), r,
+                context_used=frame["context_used"], suggestions=suggestions,
+            )
         if intent == "create_order":
             due = date.fromisoformat(str(s["due_date"]))
             craft = db.get_craft(self.conn, s["craft_code"])
@@ -432,7 +468,47 @@ class DialogueManager:
             return f"\nFirst stage: '{p['next_stage']['stage']}'. I'll use {p['order_id']} for follow-up questions."
         return ""
 
-    # ================================================================ misc
+    # ================================================================ meta-commands (dialogue-owned, not NLU)
+    def _meta_kind(self, text: str) -> Optional[str]:
+        if not text:
+            return None
+        key = text.lower().strip().rstrip("?.!").replace("\u2019", "'")
+        if key in _META_EXACT:
+            return _META_EXACT[key]
+        if key.startswith("what's next") or key.startswith("whats next") or key.startswith("what next"):
+            return "next_steps"
+        return None
+
+    def _handle_meta(self, kind: str, text: str) -> Reply:
+        st = self.state
+        if kind == "repeat":
+            hist = st.get("history") or []
+            if not hist:
+                return Reply("I haven't said anything yet.", "repeat", 1.0)
+            return Reply(hist[-1]["bot"], "repeat", 1.0)
+        if kind == "session_summary":
+            return Reply(nlg.render_session_summary(st), "session_summary", 1.0)
+        if kind == "state":
+            return Reply(nlg.render_state_debug(st), "state", 1.0)
+        if kind == "history":
+            return Reply(nlg.render_history(st.get("history") or []), "history", 1.0)
+        if kind == "next_steps":
+            oid = nlg.extract_order_id(text) or st.get("active_order")
+            if not oid:
+                return Reply(
+                    "I don't have an order in focus yet. Ask about one first, e.g. 'status of ORD-1002', "
+                    "or say 'what's next for ORD-1002'.",
+                    "next_steps", 1.0,
+                )
+            progress = rules.order_progress(self.conn, oid)
+            if progress is None:
+                return Reply(f"I couldn't find {oid}.", "next_steps", 1.0)
+            st["active_order"] = oid
+            suggestions = [utt for _, utt in nlg.next_actions(progress)]
+            body = nlg.render_progress(progress, short=True) + "\n" + nlg.render_next_steps(progress)
+            return Reply(body, "next_steps", 1.0, suggestions=suggestions, context_used=nlg.extract_order_id(text) is None)
+        return Reply("I didn't recognise that command.", "unclear", 0.0)
+
     def _ctx_prefix(self, frame: Optional[dict]) -> str:
         if frame and frame.get("context_used"):
             return f"(Using {frame['slots']['order_id']} from earlier in our conversation.)\n"
@@ -455,5 +531,8 @@ class DialogueManager:
             msg += f" (I noted order {r.entities['order_id']}.)"
         return self._reply(msg, r)
 
-    def _reply(self, text: str, r: NLUResult, statuses: list[str] = None, context_used: bool = False) -> Reply:
-        return Reply(text, r.intent, r.confidence, statuses or [], context_used)
+    def _reply(
+        self, text: str, r: NLUResult, statuses: list[str] = None,
+        context_used: bool = False, suggestions: list[str] = None,
+    ) -> Reply:
+        return Reply(text, r.intent, r.confidence, statuses or [], context_used, suggestions=suggestions or [])

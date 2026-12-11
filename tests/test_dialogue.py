@@ -1,13 +1,24 @@
-"""Member 4 - dialogue manager: scenario, multi-turn, negative and edge tests."""
-from crafttrack import db
-from crafttrack.dialogue import DialogueManager
-from conftest import say
+"""Member 4 - dialogue manager: scenario, multi-turn, negative and edge tests.
+
+Scenario tests follow S1-S6; MT* cover context; N* cover recovery and edges.
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import cli as crafttrack_cli  # noqa: E402
+from crafttrack import db, nlg  # noqa: E402
+from crafttrack.dialogue import DialogueManager  # noqa: E402
+from conftest import say  # noqa: E402
 
 
 # ---------------------------------------------------------------- scenario tests (S1-S6)
 def test_S1_order_status(dm):
+    """S1: status of ORD-1002 reports progress and the open QC gate."""
     r = dm.handle("what is the status of ORD-1002")
     assert r.intent == "order_status" and "2/5 stages done" in r.text and "Colour fastness test" in r.text
+    assert "Suggested next:" in r.text and r.suggestions
 
 
 def test_S2_blocked_stage_explains_reason(dm):
@@ -43,6 +54,7 @@ def test_S6_dispatch_needs_approval_then_simulated(dm):
 
 # ---------------------------------------------------------------- multi-turn context
 def test_MT1_context_carried_without_repeating_order(dm):
+    """Follow-ups reuse ORD-1002 without the user repeating the id."""
     r = say(dm, "status of ORD-1002", "colour fastness test passed", "mark the next stage done", "used 2 kg silk yarn")
     for reply in r[1:]:
         assert reply.context_used and "ORD-1002" in reply.text
@@ -74,6 +86,7 @@ def test_MT4_proposed_stage_requires_confirmation(dm):
 
 # ---------------------------------------------------------------- negative / edge tests
 def test_N1_unknown_order_recovers(dm):
+    """Unknown order id is rejected; a later valid id continues the same task."""
     r = say(dm, "mark weaving done for ORD-1099", "ORD-1002")
     assert "couldn't find ORD-1099" in r[0].text and "Which order" in r[0].text
     assert r[1].statuses == ["FAILED"]   # weaving still blocked by earlier stages for 1002 - honest failure
@@ -127,3 +140,76 @@ def test_N9_repeated_unclear_answers_drop_task(dm):
 def test_N10_units_pluralised_in_stock_reply(dm):
     r = dm.handle("used 1 spool of zari thread on ORD-1002")
     assert r.statuses == ["SUCCESS"] and "4 spools" in r.text
+
+
+# ---------------------------------------------------------------- Member 4: grounded next-steps, meta-commands, NLG/CLI helpers
+def test_M4_whats_next_needs_focus(dm):
+    r = dm.handle("what's next")
+    assert r.intent == "next_steps" and "don't have an order in focus" in r.text
+
+
+def test_M4_whats_next_reuses_active_order(dm):
+    dm.handle("status of ORD-1002")
+    r = dm.handle("what's next")
+    assert r.intent == "next_steps" and r.context_used
+    assert "ORD-1002" in r.text and "Colour fastness" in r.text
+    assert any("passed" in s.lower() for s in r.suggestions)
+
+
+def test_M4_whats_next_named_order(dm):
+    r = dm.handle("what's next for ORD-1003")
+    assert r.intent == "next_steps" and "ORD-1003" in r.text
+    assert dm.state["active_order"] == "ORD-1003"
+
+
+def test_M4_summary_and_repeat(dm):
+    dm.handle("status of ORD-1002")
+    summary = dm.handle("summary")
+    assert summary.intent == "session_summary" and "ORD-1002" in summary.text and "Turns so far" in summary.text
+    repeated = dm.handle("repeat")
+    assert repeated.intent == "repeat" and repeated.text == summary.text
+
+
+def test_M4_slash_state_history_reset(dm):
+    dm.handle("status of ORD-1002")
+    assert "active_order=ORD-1002" in dm.handle("/state").text
+    assert "T1" in dm.handle("/history").text
+    reset = dm.handle("/reset")
+    assert reset.intent == "reset" and dm.state["active_order"] is None and dm.state["turn"] == 0
+
+
+def test_M4_meta_does_not_drop_open_confirmation(dm):
+    pending = dm.handle("dispatch ORD-1003")
+    assert pending.statuses == ["PENDING_APPROVAL"]
+    dm.handle("what's next")
+    assert dm.state["awaiting_confirmation"]["action"] == "approve_dispatch"
+    done = dm.handle("yes")
+    assert done.statuses == ["SIMULATED"]
+
+
+def test_M4_nlg_next_actions_and_unknown_stock():
+    progress = {
+        "order_id": "ORD-1002",
+        "stages": [
+            {"seq": 1, "stage": "Dyeing", "status": "done", "checkpoint": "Colour fastness test", "qc": "missing"},
+            {"seq": 2, "stage": "Warping", "status": "pending", "checkpoint": None, "qc": None},
+        ],
+        "next_stage": {"seq": 2, "stage": "Warping"},
+        "missing": ["QC"],
+    }
+    acts = nlg.next_actions(progress)
+    assert acts[0][1] == "Colour fastness test passed for ORD-1002"
+    assert nlg.extract_order_id("next for ord-1002 please") == "ORD-1002"
+    assert "don't stock" in nlg.render_stock([{"name": "silk yarn", "stock": 1, "unit": "kg", "reorder_level": 2}], "brass scrap")
+    painted = nlg.colorize_status_tags("[FAILED] blocked")
+    assert "\033[31m" in painted and "[FAILED]" in painted
+
+
+def test_M4_cli_prompt_and_parser():
+    class FakeDM:
+        state = {"active_order": "ORD-1002", "turn": 4}
+
+    assert "ORD-1002" in crafttrack_cli.prompt_label(FakeDM())
+    assert "[FAILED]" in crafttrack_cli.format_bot_line("[FAILED] no", color=False)
+    args = crafttrack_cli.build_parser().parse_args(["--once", "help", "--no-color"])
+    assert args.once == "help" and args.no_color
