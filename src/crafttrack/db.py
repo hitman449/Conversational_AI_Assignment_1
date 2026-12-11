@@ -256,6 +256,25 @@ def material_usage_for_order(conn, order_id: str) -> list[sqlite3.Row]:
     ).fetchall()
 
 
+def order_history(conn, order_id: str) -> list[dict]:
+    """Chronological timeline of an order: stage completions, QC results and material usage."""
+    rows = conn.execute(
+        """
+        SELECT completed_at AS ts, 'stage' AS kind, stage_name AS detail
+          FROM order_stages WHERE order_id = ? AND status = 'done'
+        UNION ALL
+        SELECT checked_at, 'qc', checkpoint || ': ' || result || COALESCE(' (' || NULLIF(notes, '') || ')', '')
+          FROM quality_checks WHERE order_id = ?
+        UNION ALL
+        SELECT logged_at, 'material', material || ' x ' || qty
+          FROM material_usage WHERE order_id = ?
+        ORDER BY ts
+        """,
+        (order_id, order_id, order_id),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 # ---------------------------------------------------------------- audit + sessions
 def log_action(conn, session_id: str, action: str, params: dict, status: str, message: str) -> None:
     with conn:
