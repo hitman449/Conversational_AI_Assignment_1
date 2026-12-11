@@ -17,7 +17,15 @@ User -> Streamlit UI (app.py) / CLI (cli.py)
         -> NLG (nlg.py)                 template responses with status tags
      -> SQLite via db.py (seed.py loads synthetic data)
 ```
-Diagrams: `docs/diagrams/architecture.png`, `pipeline.png`, `datamodel.png`.
+Diagrams: 
+Architecture:
+![alt text](docs/diagrams/architecture.png)
+
+Pipeline:
+![alt text](docs/diagrams/pipeline.png)
+
+Data model:
+![alt text](docs/diagrams/datamodel.png)
 
 ### Rules
 | ID | Rule |
@@ -92,4 +100,4 @@ Craft-process knowledge retrieval (RAG over process/QC guidelines with citations
 material tracking with reorder alerts, and customer-status communication tools with approval.
 
 ## Team ownership
-See `CONTRIBUTIONS.md`. AI assistance is disclosed in `docs/AI_ASSISTANCE.md`.
+See `CONTRIBUTIONS.md`.

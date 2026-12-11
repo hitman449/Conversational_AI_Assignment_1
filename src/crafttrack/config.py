@@ -14,11 +14,17 @@ INTENT_CONFIDENCE_THRESHOLD = float(os.getenv("CRAFTTRACK_INTENT_THRESHOLD", "0.
 # Orders due within this many days are flagged as "at risk" if steps are incomplete.
 AT_RISK_DAYS = int(os.getenv("CRAFTTRACK_AT_RISK_DAYS", "7"))
 
+def _configured_outages() -> set[str]:
+    return {
+        t.strip().lower()
+        for t in os.getenv("CRAFTTRACK_SIMULATE_OUTAGE", "").split(",")
+        if t.strip()
+    }
+
+
 # Comma-separated list of external tools to simulate as unavailable (e.g. "courier").
 # Used to demonstrate graceful recovery from an unavailable tool.
-SIMULATED_OUTAGES = {
-    t.strip().lower() for t in os.getenv("CRAFTTRACK_SIMULATE_OUTAGE", "").split(",") if t.strip()
-}
+SIMULATED_OUTAGES = _configured_outages()
 
 # Fixed "today" for reproducible tests/transcripts. Empty -> real date.
 _FIXED_TODAY = os.getenv("CRAFTTRACK_TODAY", "").strip()
@@ -33,8 +39,4 @@ def today() -> date:
 
 def outages() -> set:
     """Re-read outage setting so tests can toggle it at runtime."""
-    return {
-        t.strip().lower()
-        for t in os.getenv("CRAFTTRACK_SIMULATE_OUTAGE", "").split(",")
-        if t.strip()
-    }
+    return _configured_outages()
