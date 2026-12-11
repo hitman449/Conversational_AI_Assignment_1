@@ -10,7 +10,7 @@ Run:  python -m crafttrack.seed            (creates/resets data/crafttrack.db)
 from __future__ import annotations
 
 import sqlite3
-from datetime import timedelta
+from datetime import date, timedelta
 
 from . import config, db
 
@@ -78,6 +78,10 @@ CRAFT_MATERIALS = {
 }
 
 
+def _due_date(reference_date: date, days: int) -> str:
+    return (reference_date + timedelta(days=days)).isoformat()
+
+
 def seed(conn: sqlite3.Connection) -> None:
     """Drop all rows and load the reference + demo dataset."""
     db.init_schema(conn)
@@ -101,21 +105,18 @@ def seed(conn: sqlite3.Connection) -> None:
 
     t = config.today()
 
-    def due(days: int) -> str:
-        return (t + timedelta(days=days)).isoformat()
-
     # ORD-1001: pottery, mid-production, drying done but crack check not yet recorded
-    o1 = db.insert_order(conn, "CUST-11", "BPV", 6, due(12))
+    o1 = db.insert_order(conn, "CUST-11", "BPV", 6, _due_date(t, 12))
     for s in (1, 2, 3):
         db.mark_stage_done(conn, o1, s)
 
     # ORD-1002: saree, due soon, dyeing done but colour-fastness QC missing (blocks warping)
-    o2 = db.insert_order(conn, "CUST-07", "HLS", 2, due(5))
+    o2 = db.insert_order(conn, "CUST-07", "HLS", 2, _due_date(t, 5))
     for s in (1, 2):
         db.mark_stage_done(conn, o2, s)
 
     # ORD-1003: dhokra, everything complete and passed -> eligible for dispatch
-    o3 = db.insert_order(conn, "CUST-23", "DHK", 10, due(20))
+    o3 = db.insert_order(conn, "CUST-23", "DHK", 10, _due_date(t, 20))
     for s in range(1, 6):
         db.mark_stage_done(conn, o3, s)
     db.insert_qc(conn, o3, 2, "Wax detail check", "pass", "Fine detailing intact")
@@ -123,7 +124,7 @@ def seed(conn: sqlite3.Connection) -> None:
     db.set_order_status(conn, o3, "ready_for_dispatch")
 
     # ORD-1004: madhubani, all stages done but final inspection FAILED -> rework
-    o4 = db.insert_order(conn, "CUST-15", "MDP", 4, due(3))
+    o4 = db.insert_order(conn, "CUST-15", "MDP", 4, _due_date(t, 3))
     for s in range(1, 5):
         db.mark_stage_done(conn, o4, s)
     db.insert_qc(conn, o4, 3, "Pigment and line check", "pass", "")
@@ -131,7 +132,7 @@ def seed(conn: sqlite3.Connection) -> None:
     db.set_order_status(conn, o4, "rework_required")
 
     # ORD-1005: new saree order, nothing started
-    db.insert_order(conn, "CUST-31", "HLS", 1, due(30))
+    db.insert_order(conn, "CUST-31", "HLS", 1, _due_date(t, 30))
 
     # some material usage history
     db.record_material_usage(conn, o1, "quartz clay mix", 9)
