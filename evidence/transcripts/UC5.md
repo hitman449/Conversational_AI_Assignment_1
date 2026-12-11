@@ -4,7 +4,7 @@
 
 **User:** which orders have missing steps
 
-_intent: flag_incomplete (0.90)_
+_intent: flag_incomplete (0.91)_
 
 ```
 4 order(s) have incomplete production or quality steps:
@@ -29,7 +29,7 @@ _intent: flag_incomplete (0.90)_
 
 **User:** dispatch ORD-1004
 
-_intent: dispatch_order (0.92) | status: FAILED_
+_intent: dispatch_order (0.94) | status: FAILED_
 
 ```
 [FAILED] ORD-1004 cannot be dispatched.
@@ -38,7 +38,7 @@ _intent: dispatch_order (0.92) | status: FAILED_
 
 **User:** dispatch ORD-1003
 
-_intent: dispatch_order (0.92) | status: PENDING_APPROVAL_
+_intent: dispatch_order (0.94) | status: PENDING_APPROVAL_
 
 ```
 [PENDING APPROVAL] ORD-1003 passed all checks and is awaiting supervisor approval for dispatch.

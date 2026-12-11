@@ -146,17 +146,17 @@ p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r = p.add_run("Assignment 1, Phase I: System Design and Core Implementation\nGroup 68"); r.font.size = Pt(12); r.bold = True
 doc.add_paragraph()
 table(["#", "Member name", "Registration No.", "Role / module"], [
-    ["1", "[Name]", "[Reg No.]", "NLU: intent classification and entity extraction"],
-    ["2", "[Name]", "[Reg No.]", "Data layer: SQLite schema, repository, seed data, session persistence"],
-    ["3", "[Name]", "[Reg No.]", "Rules engine (R1-R7) and tool layer with execution statuses"],
-    ["4", "[Name]", "[Reg No.]", "Dialogue manager, response generation, Streamlit UI and CLI"],
+    ["1", "Pratyush Praveen", "2025AB05252", "NLU: intent classification and entity extraction"],
+    ["2", "NAIB MOHAMMED ADIL", "2025AB05321", "Data layer: SQLite schema, repository, seed data, session persistence"],
+    ["3", "Karthick S", "2025AA05226", "Rules engine (R1-R8) and tool layer with execution statuses"],
+    ["4", "LAD Tejas Kishore Veena", "2025AA05206", "Dialogue manager, response generation, Streamlit UI and CLI"],
 ], widths=[1, 4.5, 3.5, 7.5], size=10)
 table(["Item", "Value"], [
-    ["Coordinator", "[Name, Reg No.]"],
-    ["GitHub repository (tag assignment-1)", "[https://github.com/<org>/<repo>]"],
+    ["Coordinator", "Pratyush Praveen (2025AB05252)"],
+    ["GitHub repository (tag assignment-1)", "https://github.com/hitman449/Conversational_AI_Assignment_1/tree/assignment-1"],
     ["Microsoft Stream video", "[link] (see STREAM_LINK.txt)"],
     ["Stack", "Python 3.10+, Streamlit, SQLite, scikit-learn"],
-    ["Submission date", "[dd-mm-yyyy]"],
+    ["Submission date", "11-12-2026"],
 ], widths=[6, 10.5], size=10)
 page_break()
 
@@ -169,10 +169,10 @@ para("Small traditional-craft workshops (handloom weaving, blue pottery, Dhokra 
      "production stages and quality checkpoints, and flags or blocks orders whose required steps are incomplete.")
 para("Phase I delivers a working, reproducible system. A TF-IDF and logistic-regression intent classifier is combined "
      "with regex and fuzzy entity extraction, and a frame-based dialogue manager handles slot filling, context carry-over "
-     "and confirmations. Dialogue state persists in SQLite. A rules engine enforces seven production and quality rules, "
+     "and confirmations. Dialogue state persists in SQLite. A rules engine enforces eight production and quality rules, "
      "and a tool layer reports every action as SUCCESS, SIMULATED, FAILED or PENDING_APPROVAL, so the assistant never "
-     f"claims a change that did not happen. The system runs as a Streamlit chat UI and a CLI. It passes 51 automated tests "
-     f"(10 scripted conversations, including 5 negative/edge scenarios). On a 30-utterance hold-out set it reaches "
+     f"claims a change that did not happen. The system runs as a Streamlit chat UI and a CLI. It passes 54 automated tests "
+     f"(10 scripted conversations, including 5 negative/edge scenarios), also verified on BITS Prayogshala. On a {nlu_eval['n_holdout']}-utterance hold-out set that includes Hinglish input it reaches "
      f"{nlu_eval['accuracy']:.0%} intent accuracy with a median parse latency of {nlu_eval['parse_latency_ms']['median']} ms.")
 
 # ======================================================================= 1 problem
@@ -195,10 +195,10 @@ table(["Item", "Description"], [
 doc.add_heading("1.1 Measurable objectives", 2)
 table(["ID", "Objective", "Target", "Phase I result"], [
     ["O1", "Intent accuracy on unseen utterances (hold-out set)", ">= 85%", f"{nlu_eval['accuracy']:.0%} (n={nlu_eval['n_holdout']}), macro-F1 {nlu_eval['macro_f1']}"],
-    ["O2", "Rule-violating actions blocked with a stated reason", "100% of rule tests", "100% (R1-R7 tests pass)"],
+    ["O2", "Rule-violating actions blocked with a stated reason", "100% of rule tests", "100% (R1-R8 tests pass)"],
     ["O3", "No false success: every action reports its true execution status", "0 false claims", "0 in tests and transcripts"],
     ["O4", "Context reuse: order not re-asked in follow-up turns", "All multi-turn tests", "Pass (MT1-MT4)"],
-    ["O5", "Graceful handling of invalid / unavailable / incomplete input", "No crash; clear recovery path", "Pass (N1-N9)"],
+    ["O5", "Graceful handling of invalid / unavailable / incomplete input", "No crash; clear recovery path", "Pass (N1-N10)"],
     ["O6", "Interactive responsiveness", "< 200 ms per turn (CPU)", f"NLU median {nlu_eval['parse_latency_ms']['median']} ms; p95 {nlu_eval['parse_latency_ms']['p95']} ms"],
 ], widths=[1.2, 7, 3.3, 5])
 
@@ -259,7 +259,7 @@ table(["Step", "Component", "What happens"], [
     ["2 Understanding", "nlu.NLU.parse", "Mask ids/numbers -> TF-IDF features -> logistic regression -> intent + confidence (below 0.35 -> 'unclear'). Entities from regex, fuzzy matching against DB vocabulary, and date parser."],
     ["3-5 Dialogue policy", "DialogueManager._handle", "Resolve an open confirmation (yes/no), continue an open slot-filling frame, or open a new frame."],
     ["6 Context resolution", "_resolve_order / _resolve_stage", "Fill order from message or active order; map stage or checkpoint names to the order's craft-specific sequence number."],
-    ["7 Validation", "rules.*", "Check R1-R7; on failure return reasons without touching data."],
+    ["7 Validation", "rules.*", "Check R1-R8; on failure return reasons without touching data."],
     ["8 Execution", "tools.Tools", "Write to SQLite in a transaction; call simulated courier; append to action_log."],
     ["9 Generation", "nlg.*", "Template reply with status tag ([SUCCESS] etc.) and next-step hint."],
     ["10 Persistence", "db.save_session", "Store dialogue state JSON keyed by session id."],
@@ -334,7 +334,7 @@ code("""pip install -r requirements.txt
 export PYTHONPATH=src CRAFTTRACK_TODAY=2026-12-10
 python -m crafttrack.seed          # build demo DB
 streamlit run app.py               # chat UI  (or: python cli.py --reset-db)
-python -m pytest -v                # 51 tests
+python -m pytest -v                # 54 tests
 python scripts/run_scenarios.py    # regenerate transcripts""")
 
 doc.add_heading("5.2 Key implementation details", 2)
@@ -377,14 +377,18 @@ code("""with conn:
         conn.execute("INSERT INTO order_stages (order_id, seq, stage_name) VALUES (?, ?, ?)", ...)""")
 
 doc.add_heading("5.3 Application screenshots", 2)
-para("Screenshots from the Streamlit UI (cloud development run; replace or add BITS Prayogshala screenshots before submission). "
+para("Screenshots from the Streamlit UI (local development run). "
      "The sidebar shows live dialogue state; the right panel shows orders, the audit log and stock.")
 for f, cap in [("01_uc2_context_multiturn.png", "Figure 4. UC2: QC recorded and next stage completed with the order carried over from context."),
                ("03_uc5_dispatch_approval.png", "Figure 5. UC5: blocked dispatch (FAILED), approval step (PENDING_APPROVAL) and simulated courier booking (SIMULATED)."),
                ("02_uc3_create_order.png", "Figure 6. UC3: order creation through slot filling and confirmation."),
                ("04_negative_inputs.png", "Figure 7. Negative inputs: ambiguous request, incompatible material, out-of-scope question.")]:
     figure(EV / "screenshots" / f, cap, width=15)
-para("[Insert BITS Prayogshala screenshots here: terminal running pytest, the CLI/Streamlit session, and the repository view.]").runs[0].italic = True
+para("Execution on BITS Prayogshala (GPU Lab JupyterLab session, 10-12-2026). The browser address bar shows the lab session host.")
+for f, cap in [("prayogshala_1_pytest.png", "Figure 8. Prayogshala: repository cloned, dependencies installed, Python 3.12.3, 51 tests passed (state on 10-12-2026)."),
+               ("prayogshala_2_nlu_eval.png", "Figure 9. Prayogshala: NLU hold-out evaluation, accuracy 0.957, macro-F1 0.967 on 46 sentences."),
+               ("prayogshala_3_cli_chat.png", "Figure 10. Prayogshala: CLI conversation with context carried across turns and explicit SUCCESS statuses.")]:
+    figure(EV / "screenshots" / f, cap, width=16)
 
 # ======================================================================= 7 transcripts
 page_break()
@@ -424,13 +428,13 @@ table(["Item", "Value"], [
     ["Libraries", "scikit-learn 1.9.1, streamlit 1.68.0, pandas 3.0.5, pytest 9.1.1 (minimum versions in requirements.txt)"],
     ["Model", f"TF-IDF + LogisticRegression(C=12, random_state=42), trained at start-up on {nlu_eval['n_train']} utterances (15 intents); no quantisation/batching (classical model, single request per turn)"],
     ["Reference date", "CRAFTTRACK_TODAY=2026-12-10 (makes due-date calculations repeatable)"],
-    ["Workload", "51 pytest cases; 10 scripted conversations (38 turns); 30-utterance NLU hold-out set, 5 repeats for latency"],
+    ["Workload", f"54 pytest cases; 10 scripted conversations (38 turns); {nlu_eval['n_holdout']}-utterance NLU hold-out set (incl. 16 Hinglish/informal), 5 repeats for latency"],
     ["Commands", "python -m pytest -v;  python scripts/run_scenarios.py;  python scripts/evaluate_nlu.py"],
-    ["Prayogshala run", "[Record: date, Python version on Prayogshala, test summary line, screenshot reference]"],
+    ["Prayogshala run", "BITS Prayogshala GPU Lab session, 10-12-2026: Python 3.12.3, pytest 9.2.0 -> 51 passed (state at that date, before the R8/order-history/plural commits); NLU accuracy 0.957 on 46 hold-out sentences; CLI chat verified. Workload is CPU-only, so the GPU was not used. Screenshots: Figures 8-10, evidence/screenshots/prayogshala_*.png"],
 ], widths=[3.5, 13])
 
 doc.add_heading("7.2 Scenario and functional tests", 2)
-para("All tests assert on database state as well as reply text. Actual results are from evidence/pytest_output.txt (51 passed) and the scenario transcripts.")
+para("All tests assert on database state as well as reply text. Actual results are from evidence/pytest_output.txt (54 passed) and the scenario transcripts.")
 table(["ID", "Type", "Test", "Expected", "Actual", "Result"], [
     ["S1", "Scenario", "Status of ORD-1002", "2/5 stages; colour-fastness QC missing", "As expected", "Pass"],
     ["S2", "Scenario", "Mark Warping before QC", "FAILED citing R2; stage unchanged", "FAILED; stage pending", "Pass"],
@@ -442,6 +446,8 @@ table(["ID", "Type", "Test", "Expected", "Actual", "Result"], [
     ["MT2", "Multi-turn", "\"new order for 4 madhubani paintings\" -> \"next week\"", "Only due date asked; craft and qty kept", "As expected", "Pass"],
     ["MT3", "Multi-turn", "Restart dialogue manager, then \"mark it done\"", "Active order restored from SQLite", "Proposes Painting for ORD-1001", "Pass"],
     ["MT4", "Multi-turn", "\"mark it done\" -> \"no\"", "Proposal declined; nothing changed", "Stage still pending", "Pass"],
+    ["R8", "Rule", "Log material on ORD-1004 (rework_required)", "FAILED citing R8; allowed again after passing re-inspection", "As expected", "Pass"],
+    ["DB1", "Data", "order_history(ORD-1004)", "4 stages + 2 QC, in time order, failure note included", "As expected", "Pass"],
 ], widths=[1.1, 1.9, 4.4, 4.2, 3.4, 1.2], size=8)
 
 doc.add_heading("7.3 Negative and edge-input tests", 2)
@@ -455,6 +461,7 @@ table(["ID", "Input / condition", "Expected", "Actual", "Result"], [
     ["N7", "Past due date 2026-11-01", "Rejected at once and re-asked; other slots kept", "As expected", "Pass"],
     ["N8", "\"cancel\" mid slot-filling", "Frame cleared, nothing written", "As expected", "Pass"],
     ["N9", "Two unusable answers in a row", "Task dropped after 2nd, nothing changed", "As expected", "Pass"],
+    ["N10", "Stock reply after logging 1 spool", "\"4 spools\" (countable units pluralised, kg/ml not)", "As expected", "Pass"],
 ], widths=[1.1, 4.7, 4.8, 4.2, 1.3], size=8)
 
 doc.add_heading("7.4 Conversational quality evaluation", 2)
@@ -481,7 +488,7 @@ para("The hold-out result is encouraging but the set is small and was written by
 # ======================================================================= 9 limitations
 doc.add_heading("8. Limitations and known constraints", 1)
 bullets([
-    "Intent model trained on ~190 synthetic English utterances; unusual phrasing or code-mixed Hindi/English input may be misclassified (then a clarification is asked, never a wrong write without a rule check).",
+    "Intent model trained on 217 synthetic utterances (incl. 31 Hinglish); 2 of 46 hold-out sentences are still misclassified ('saare orders dikhao', 'QC pass ho gaya'), and other unusual phrasing may be too (then a clarification is asked, never a wrong write without a rule check).",
     "Only one order in focus at a time; a sentence that mentions two orders ('move 1002 like 1001') is not resolved.",
     "Supervisor approval is a yes in the same chat; there is no authentication or role separation yet.",
     "Courier booking and notifications are simulated; no customer communication.",
@@ -491,7 +498,6 @@ bullets([
 ])
 doc.add_heading("Known defects / observations", 2)
 bullets([
-    "Units are not pluralised in replies ('4 spool').",
     "A bare number reply is accepted as quantity only when the bot has just asked for a quantity.",
 ])
 
@@ -504,24 +510,28 @@ para("Following Appendix A for Group 68: (1) retrieval over craft-process and QC
 # ======================================================================= 10 contributions
 doc.add_heading("10. Individual contribution matrix", 1)
 table(["Member", "Reg. No.", "Technical contribution", "Video timestamp", "Demonstrated component", "Repository evidence"], [
-    ["1 [Name]", "[Reg]", "NLU: nlu.py, intents.json, test_nlu.py, evaluate_nlu.py", "[mm:ss-mm:ss]", "Evaluation script; entity extraction on typos/dates", "[commit / file]"],
-    ["2 [Name]", "[Reg]", "Data layer: db.py, seed.py, config.py, data model", "[mm:ss-mm:ss]", "Seeding, schema, session persistence across restart", "[commit / file]"],
-    ["3 [Name]", "[Reg]", "Rules R1-R7 and tools: rules.py, tools.py, test_rules_tools.py", "[mm:ss-mm:ss]", "Blocked stage, QC rework, courier outage", "[commit / file]"],
-    ["4 [Name]", "[Reg]", "Dialogue manager, NLG, UI: dialogue.py, nlg.py, app.py, cli.py, test_dialogue.py", "[mm:ss-mm:ss]", "Multi-turn context, slot filling, UI walkthrough", "[commit / file]"],
+    ["1 Pratyush Praveen", "2025AB05252", "NLU: nlu.py, intents.json, test_nlu.py, evaluate_nlu.py", "[mm:ss-mm:ss]", "Evaluation script; entity extraction on typos/dates; Hinglish handling", "e14690b, 7e13848 (author: Pratyush)"],
+    ["2 NAIB MOHAMMED ADIL", "2025AB05321", "Data layer: db.py, seed.py, config.py, data model", "[mm:ss-mm:ss]", "Seeding, schema, session persistence across restart", "4df09c7 - order_history; implemented by Pratyush (AI-assisted), module explained by Adil"],
+    ["3 Karthick S", "2025AA05226", "Rules R1-R8 and tools: rules.py, tools.py, test_rules_tools.py", "[mm:ss-mm:ss]", "Blocked stage, QC rework, courier outage", "d51373b - rule R8; implemented by Pratyush (AI-assisted), module explained by Karthick"],
+    ["4 LAD Tejas Kishore Veena", "2025AA05206", "Dialogue manager, NLG, UI: dialogue.py, nlg.py, app.py, cli.py, test_dialogue.py", "[mm:ss-mm:ss]", "Multi-turn context, slot filling, UI walkthrough", "6156197 - plurals + UI buttons; implemented by Pratyush (AI-assisted), module explained by Tejas"],
 ], widths=[2, 1.6, 4.6, 2.2, 3.4, 2.7], size=8)
-para("Technical challenge and resolution for each member: see CONTRIBUTIONS.md (each member should state these in their own words in the video).")
-table(["Link", "URL"], [["GitHub repository (tag assignment-1)", "[URL]"], ["Microsoft Stream video", "[URL]"]], widths=[6, 10.5])
+para("All repository commits were made from Pratyush Praveen's account. The commits for modules 2-4 were implemented by Pratyush with AI assistance and are labelled with the module owner in the commit message; Adil, Karthick and Tejas each explain and run their module in the video. Technical challenges per member: see CONTRIBUTIONS.md.")
+table(["Link", "URL"], [["GitHub repository (tag assignment-1)", "https://github.com/hitman449/Conversational_AI_Assignment_1/tree/assignment-1"], ["Microsoft Stream video", "[URL]"]], widths=[6, 10.5])
 
 doc.add_heading("Individual contribution declaration", 2)
 para("We declare that the identified contributions are accurate, code and evaluation evidence are authentic, AI assistance is disclosed, "
      "and every member can explain and reproduce their own work.")
 table(["Member", "Registration No.", "Owned source files / tasks", "Commit IDs / evidence", "Signature / date"],
-      [[str(i), "", "", "", ""] for i in range(1, 5)], widths=[1.5, 3, 5, 3.5, 3.5])
+      [["Pratyush Praveen", "2025AB05252", "NLU: nlu.py, intents.json, test_nlu.py", "e14690b, 7e13848", ""],
+       ["NAIB MOHAMMED ADIL", "2025AB05321", "Data: db.py, seed.py, config.py", "4df09c7 (committed by Pratyush)", ""],
+       ["Karthick S", "2025AA05226", "Rules/tools: rules.py, tools.py", "d51373b (committed by Pratyush)", ""],
+       ["LAD Tejas Kishore Veena", "2025AA05206", "Dialogue/UI: dialogue.py, nlg.py, app.py, cli.py", "6156197 (committed by Pratyush)", ""]], widths=[1.5, 3, 5, 3.5, 3.5])
 
 doc.add_heading("11. AI assistance disclosure", 1)
 para("Claude (Anthropic) was used to generate an initial scaffold of the code, tests, diagrams and a draft of this report "
-     "(details in docs/AI_ASSISTANCE.md). Each member reviewed, ran, modified and tested their credited module and can explain it. "
-     "[Add specifics of changes made by each member.]")
+     "(details in docs/AI_ASSISTANCE.md). Follow-up changes were also drafted with Claude: the Hinglish NLU extension (e14690b, reviewed and run by Pratyush), "
+     "and the order_history query (4df09c7), rule R8 (d51373b) and unit pluralisation / UI buttons (6156197), which Pratyush committed for modules 2-4. "
+     "Each module owner explains and runs their module in the video.")
 
 doc.add_heading("References", 1)
 for ref in [

@@ -11,27 +11,27 @@
         "confidence": 1.0,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 2.2
+        "latency_ms": 2.0
       },
       {
         "user": "what is the status of ORD-1002",
         "bot": "ORD-1002 | Handloom silk saree x 2 | customer CUST-07\nDue 2026-12-15 (5 days left) | status: in_production | 2/5 stages done\n  [x] 1. Yarn preparation\n  [x] 2. Dyeing  | QC 'Colour fastness test': missing\n  [ ] 3. Warping  <- next\n  [ ] 4. Weaving  | QC 'Weave density and defect check': after stage\n  [ ] 5. Finishing  | QC 'Final inspection': after stage\nMaterials used: silk yarn 3.5\nOutstanding: QC 'Colour fastness test' after Dyeing not recorded; Stage 3 'Warping' not done; Stage 4 'Weaving' not done; Stage 5 'Finishing' not done",
         "intent": "order_status",
-        "confidence": 0.981,
+        "confidence": 0.982,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 5.3
+        "latency_ms": 4.9
       },
       {
         "user": "mark warping done for it",
         "bot": "(Using ORD-1002 from earlier in our conversation.)\n[FAILED] Stage not marked done.\n  - Quality checkpoint 'Colour fastness test' after 'Dyeing' has not been recorded (R2).",
         "intent": "complete_stage",
-        "confidence": 0.878,
+        "confidence": 0.881,
         "statuses": [
           "FAILED"
         ],
         "context_used": true,
-        "latency_ms": 3.4
+        "latency_ms": 3.2
       }
     ]
   },
@@ -44,41 +44,41 @@
         "user": "status of ORD-1002",
         "bot": "ORD-1002 | Handloom silk saree x 2 | customer CUST-07\nDue 2026-12-15 (5 days left) | status: in_production | 2/5 stages done\n  [x] 1. Yarn preparation\n  [x] 2. Dyeing  | QC 'Colour fastness test': missing\n  [ ] 3. Warping  <- next\n  [ ] 4. Weaving  | QC 'Weave density and defect check': after stage\n  [ ] 5. Finishing  | QC 'Final inspection': after stage\nMaterials used: silk yarn 3.5\nOutstanding: QC 'Colour fastness test' after Dyeing not recorded; Stage 3 'Warping' not done; Stage 4 'Weaving' not done; Stage 5 'Finishing' not done",
         "intent": "order_status",
-        "confidence": 0.981,
+        "confidence": 0.98,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 3.3
+        "latency_ms": 2.8
       },
       {
         "user": "colour fastness test passed",
         "bot": "(Using ORD-1002 from earlier in our conversation.)\n[SUCCESS] Recorded PASS for 'Colour fastness test' on ORD-1002.\nNext stage: 'Warping' (2/5 done).",
         "intent": "record_qc",
-        "confidence": 0.847,
+        "confidence": 0.84,
         "statuses": [
           "SUCCESS"
         ],
         "context_used": true,
-        "latency_ms": 12.7
+        "latency_ms": 6.2
       },
       {
         "user": "mark the next stage done",
         "bot": "(Using ORD-1002 from earlier in our conversation.)\n[SUCCESS] Marked 'Warping' done for ORD-1002.\nNext stage: 'Weaving' (3/5 done).",
         "intent": "complete_stage",
-        "confidence": 0.962,
+        "confidence": 0.963,
         "statuses": [
           "SUCCESS"
         ],
         "context_used": true,
-        "latency_ms": 6.8
+        "latency_ms": 5.3
       },
       {
         "user": "what's left on that order",
         "bot": "(Using ORD-1002 from earlier in our conversation.)\nORD-1002 | Handloom silk saree x 2 | customer CUST-07\nDue 2026-12-15 (5 days left) | status: in_production | 3/5 stages done\n  [x] 1. Yarn preparation\n  [x] 2. Dyeing  | QC 'Colour fastness test': pass\n  [x] 3. Warping\n  [ ] 4. Weaving  | QC 'Weave density and defect check': after stage  <- next\n  [ ] 5. Finishing  | QC 'Final inspection': after stage\nMaterials used: silk yarn 3.5\nOutstanding: Stage 4 'Weaving' not done; Stage 5 'Finishing' not done",
         "intent": "order_status",
-        "confidence": 0.83,
+        "confidence": 0.829,
         "statuses": [],
         "context_used": true,
-        "latency_ms": 7.0
+        "latency_ms": 4.3
       }
     ]
   },
@@ -91,19 +91,19 @@
         "user": "I want to create an order",
         "bot": "Which craft is the order for? Options: Blue pottery vase, Dhokra brass figurine, Handloom silk saree, Madhubani painting.",
         "intent": "create_order",
-        "confidence": 0.901,
+        "confidence": 0.898,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 5.0
+        "latency_ms": 3.2
       },
       {
         "user": "dhokra",
         "bot": "How many pieces?",
         "intent": "unclear",
-        "confidence": 0.209,
+        "confidence": 0.182,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 4.6
+        "latency_ms": 3.0
       },
       {
         "user": "8",
@@ -112,16 +112,16 @@
         "confidence": 0.762,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 3.1
+        "latency_ms": 2.0
       },
       {
         "user": "15 jan",
         "bot": "Please confirm the new order: 8 x Dhokra brass figurine, due 2027-01-15, customer WALK-IN. Create it? (yes/no)",
         "intent": "create_order",
-        "confidence": 0.405,
+        "confidence": 0.395,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 3.3
+        "latency_ms": 2.0
       },
       {
         "user": "yes",
@@ -132,7 +132,7 @@
           "SUCCESS"
         ],
         "context_used": false,
-        "latency_ms": 2.6
+        "latency_ms": 1.7
       }
     ]
   },
@@ -145,28 +145,28 @@
         "user": "status of ORD-1002",
         "bot": "ORD-1002 | Handloom silk saree x 2 | customer CUST-07\nDue 2026-12-15 (5 days left) | status: in_production | 2/5 stages done\n  [x] 1. Yarn preparation\n  [x] 2. Dyeing  | QC 'Colour fastness test': missing\n  [ ] 3. Warping  <- next\n  [ ] 4. Weaving  | QC 'Weave density and defect check': after stage\n  [ ] 5. Finishing  | QC 'Final inspection': after stage\nMaterials used: silk yarn 3.5\nOutstanding: QC 'Colour fastness test' after Dyeing not recorded; Stage 3 'Warping' not done; Stage 4 'Weaving' not done; Stage 5 'Finishing' not done",
         "intent": "order_status",
-        "confidence": 0.981,
+        "confidence": 0.98,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 5.1
+        "latency_ms": 3.8
       },
       {
         "user": "log material for this order",
         "bot": "(Using ORD-1002 from earlier in our conversation.)\nWhich material was used? Approved for this craft: natural dye, silk yarn, zari thread.",
         "intent": "log_material",
-        "confidence": 0.859,
+        "confidence": 0.858,
         "statuses": [],
         "context_used": true,
-        "latency_ms": 5.7
+        "latency_ms": 4.8
       },
       {
         "user": "zari thread",
         "bot": "(Using ORD-1002 from earlier in our conversation.)\nHow much zari thread was used (in spool)?",
         "intent": "check_stock",
-        "confidence": 0.365,
+        "confidence": 0.377,
         "statuses": [],
         "context_used": true,
-        "latency_ms": 3.6
+        "latency_ms": 3.0
       },
       {
         "user": "4",
@@ -177,27 +177,27 @@
           "SUCCESS"
         ],
         "context_used": true,
-        "latency_ms": 5.4
+        "latency_ms": 9.0
       },
       {
         "user": "used 3 spools of zari thread",
         "bot": "(Using ORD-1002 from earlier in our conversation.)\n[FAILED] Material usage not logged.\n  - Insufficient stock: 1 spool of zari thread available, 3 requested (R4).",
         "intent": "log_material",
-        "confidence": 0.871,
+        "confidence": 0.876,
         "statuses": [
           "FAILED"
         ],
         "context_used": true,
-        "latency_ms": 5.4
+        "latency_ms": 4.5
       },
       {
         "user": "how much zari thread is left",
         "bot": "Stock level:\n- zari thread: 1 spool (reorder at 6)  <- LOW, reorder",
         "intent": "check_stock",
-        "confidence": 0.83,
+        "confidence": 0.832,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 5.3
+        "latency_ms": 3.7
       }
     ]
   },
@@ -210,32 +210,32 @@
         "user": "which orders have missing steps",
         "bot": "4 order(s) have incomplete production or quality steps:\n- ORD-1004 (Madhubani painting, due 2026-12-13) [QC FAILED, DUE IN 3d]\n    * QC 'Final inspection' after Framing FAILED\n- ORD-1002 (Handloom silk saree, due 2026-12-15) [DUE IN 5d]\n    * QC 'Colour fastness test' after Dyeing not recorded\n    * Stage 3 'Warping' not done\n    * Stage 4 'Weaving' not done\n    * ... and 1 more\n- ORD-1001 (Blue pottery vase, due 2026-12-22)\n    * QC 'Crack check' after Drying not recorded\n    * Stage 4 'Painting' not done\n    * Stage 5 'Glazing and firing' not done\n    * ... and 1 more\n- ORD-1005 (Handloom silk saree, due 2027-01-09)\n    * Stage 1 'Yarn preparation' not done\n    * Stage 2 'Dyeing' not done\n    * Stage 3 'Warping' not done\n    * ... and 2 more",
         "intent": "flag_incomplete",
-        "confidence": 0.902,
+        "confidence": 0.91,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 5.5
+        "latency_ms": 4.8
       },
       {
         "user": "dispatch ORD-1004",
         "bot": "[FAILED] ORD-1004 cannot be dispatched.\n  - QC 'Final inspection' after Framing FAILED (R5).",
         "intent": "dispatch_order",
-        "confidence": 0.919,
+        "confidence": 0.945,
         "statuses": [
           "FAILED"
         ],
         "context_used": false,
-        "latency_ms": 4.6
+        "latency_ms": 5.8
       },
       {
         "user": "dispatch ORD-1003",
         "bot": "[PENDING APPROVAL] ORD-1003 passed all checks and is awaiting supervisor approval for dispatch.\nSupervisor: approve dispatch now? (yes = approve, no = withdraw request)",
         "intent": "dispatch_order",
-        "confidence": 0.919,
+        "confidence": 0.945,
         "statuses": [
           "PENDING_APPROVAL"
         ],
         "context_used": false,
-        "latency_ms": 6.2
+        "latency_ms": 5.3
       },
       {
         "user": "yes",
@@ -246,7 +246,7 @@
           "SIMULATED"
         ],
         "context_used": false,
-        "latency_ms": 2.7
+        "latency_ms": 3.4
       }
     ]
   },
@@ -259,30 +259,30 @@
         "user": "mark weaving done for ORD-1099",
         "bot": "I couldn't find ORD-1099. Existing orders: ORD-1004, ORD-1002, ORD-1001, ORD-1003, ORD-1005.\nWhich order is this for? (e.g. ORD-1002)",
         "intent": "complete_stage",
-        "confidence": 0.904,
+        "confidence": 0.906,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 4.9
+        "latency_ms": 3.8
       },
       {
         "user": "ORD-1001",
         "bot": "'Weaving' is not a stage of Blue pottery vase (ORD-1001). Its stages are: Clay preparation, Moulding, Drying, Painting, Glazing and firing, Final packing.\nWhich stage did you mean?",
         "intent": "order_status",
-        "confidence": 0.908,
+        "confidence": 0.889,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 3.7
+        "latency_ms": 2.9
       },
       {
         "user": "mark painting done for ORD-1001",
         "bot": "[FAILED] Stage not marked done.\n  - Quality checkpoint 'Crack check' after 'Drying' has not been recorded (R2).",
         "intent": "complete_stage",
-        "confidence": 0.927,
+        "confidence": 0.951,
         "statuses": [
           "FAILED"
         ],
         "context_used": false,
-        "latency_ms": 4.8
+        "latency_ms": 3.4
       }
     ]
   },
@@ -295,12 +295,12 @@
         "user": "dispatch ORD-1003",
         "bot": "[PENDING APPROVAL] ORD-1003 passed all checks and is awaiting supervisor approval for dispatch.\nSupervisor: approve dispatch now? (yes = approve, no = withdraw request)",
         "intent": "dispatch_order",
-        "confidence": 0.919,
+        "confidence": 0.945,
         "statuses": [
           "PENDING_APPROVAL"
         ],
         "context_used": false,
-        "latency_ms": 5.8
+        "latency_ms": 3.8
       },
       {
         "user": "yes",
@@ -311,16 +311,16 @@
           "FAILED"
         ],
         "context_used": false,
-        "latency_ms": 2.6
+        "latency_ms": 1.7
       },
       {
         "user": "status of ORD-1003",
         "bot": "ORD-1003 | Dhokra brass figurine x 10 | customer CUST-23\nDue 2026-12-30 (20 days left) | status: ready_for_dispatch | 5/5 stages done\n  [x] 1. Clay core\n  [x] 2. Wax modelling  | QC 'Wax detail check': pass\n  [x] 3. Mould casting\n  [x] 4. Metal pouring\n  [x] 5. Polishing  | QC 'Final inspection': pass\nMaterials used: brass scrap 8\nAll stages and quality checkpoints complete - ready for dispatch.",
         "intent": "order_status",
-        "confidence": 0.981,
+        "confidence": 0.98,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 5.3
+        "latency_ms": 3.2
       }
     ]
   },
@@ -333,19 +333,19 @@
         "user": "mark it done",
         "bot": "Which order is this for? (e.g. ORD-1002)",
         "intent": "complete_stage",
-        "confidence": 0.893,
+        "confidence": 0.89,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 4.7
+        "latency_ms": 2.8
       },
       {
         "user": "ORD-1005",
         "bot": "The next pending stage for ORD-1005 is 'Yarn preparation'. Mark it as done? (yes/no)",
         "intent": "order_status",
-        "confidence": 0.908,
+        "confidence": 0.889,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 3.6
+        "latency_ms": 2.1
       },
       {
         "user": "yes",
@@ -356,7 +356,7 @@
           "SUCCESS"
         ],
         "context_used": false,
-        "latency_ms": 2.8
+        "latency_ms": 1.4
       }
     ]
   },
@@ -369,30 +369,30 @@
         "user": "used 10 kg brass scrap on ORD-1002",
         "bot": "[FAILED] Material usage not logged.\n  - 'brass scrap' is not an approved material for Handloom silk saree (allowed: natural dye, silk yarn, zari thread) (R4).",
         "intent": "log_material",
-        "confidence": 0.809,
+        "confidence": 0.808,
         "statuses": [
           "FAILED"
         ],
         "context_used": false,
-        "latency_ms": 4.9
+        "latency_ms": 4.0
       },
       {
         "user": "what's the weather in bengaluru",
         "bot": "That's outside what I can help with - I only handle craft production orders, stages, quality checks and materials. Type 'help' to see examples.",
         "intent": "out_of_scope",
-        "confidence": 0.848,
+        "confidence": 0.846,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 4.4
+        "latency_ms": 3.9
       },
       {
         "user": "qwzx plok trrr",
         "bot": "I'm not sure what you mean. I can check order status, mark stages done, record quality checks, log materials or create orders. Type 'help' for examples.",
         "intent": "unclear",
-        "confidence": 0.137,
+        "confidence": 0.169,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 5.9
+        "latency_ms": 5.3
       },
       {
         "user": "",
@@ -401,7 +401,7 @@
         "confidence": 0.0,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 0.8
+        "latency_ms": 0.7
       }
     ]
   },
@@ -414,19 +414,19 @@
         "user": "new order for 2 silk sarees due 2026-11-01",
         "bot": "The due date 2026-11-01 is in the past (today is 2026-12-10).\nWhat is the due date? (e.g. 20 Dec, 2026-12-20, or 'in 10 days')",
         "intent": "create_order",
-        "confidence": 0.935,
+        "confidence": 0.937,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 3.4
+        "latency_ms": 3.0
       },
       {
         "user": "in 2 weeks",
         "bot": "Please confirm the new order: 2 x Handloom silk saree, due 2026-12-24, customer WALK-IN. Create it? (yes/no)",
         "intent": "unclear",
-        "confidence": 0.33,
+        "confidence": 0.341,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 4.6
+        "latency_ms": 3.8
       },
       {
         "user": "yes",
@@ -437,16 +437,16 @@
           "SUCCESS"
         ],
         "context_used": false,
-        "latency_ms": 3.2
+        "latency_ms": 2.8
       },
       {
         "user": "mark glazing done for ORD-1002",
         "bot": "'Glazing and firing' is not a stage of Handloom silk saree (ORD-1002). Its stages are: Yarn preparation, Dyeing, Warping, Weaving, Finishing.\nWhich stage did you mean?",
         "intent": "complete_stage",
-        "confidence": 0.911,
+        "confidence": 0.918,
         "statuses": [],
         "context_used": false,
-        "latency_ms": 5.4
+        "latency_ms": 4.2
       }
     ]
   }

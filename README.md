@@ -12,7 +12,7 @@ and material usage, and **flags or blocks orders whose required production or qu
 User -> Streamlit UI (app.py) / CLI (cli.py)
      -> DialogueManager (dialogue.py)   frames, slot filling, context, confirmations, persisted state
         -> NLU (nlu.py)                 TF-IDF + logistic-regression intents; regex/fuzzy entities; dates
-        -> Rules (rules.py)             R1-R7 production/quality rules (read-only)
+        -> Rules (rules.py)             R1-R8 production/quality rules (read-only)
         -> Tools (tools.py)             actions with explicit SUCCESS / SIMULATED / FAILED / PENDING_APPROVAL
         -> NLG (nlg.py)                 template responses with status tags
      -> SQLite via db.py (seed.py loads synthetic data)
@@ -29,6 +29,7 @@ Diagrams: `docs/diagrams/architecture.png`, `pipeline.png`, `datamodel.png`.
 | R5 | Dispatch requires all stages done and the latest result of every checkpoint = pass |
 | R6 | Orders awaiting dispatch approval or dispatched are frozen |
 | R7 | New orders: known craft, quantity 1-500, due date not in the past |
+| R8 | No material may be logged while an order is in rework after a failed QC |
 
 ## Prerequisites
 - Python 3.10+ (tested on 3.13)
@@ -61,8 +62,9 @@ python cli.py --reset-db                 # terminal version (works on Prayogshal
 
 ## Tests and evidence
 ```bash
-python -m pytest -v                      # 51 tests: NLU, rules/tools, dialogue scenarios, negative/edge cases
+python -m pytest -v                      # 54 tests: NLU, rules/tools, dialogue scenarios, negative/edge cases
 python scripts/run_scenarios.py          # writes evidence/transcripts/*.md and evidence/scenario_results.json
+python scripts/nlu_demo.py               # show intent + entities for sample sentences
 python scripts/evaluate_nlu.py           # hold-out intent accuracy, macro-F1, latency -> evidence/nlu_eval.json
 CRAFTTRACK_SIMULATE_OUTAGE=courier python cli.py --reset-db   # demo of an unavailable tool
 ```
@@ -79,7 +81,7 @@ report/           Group_68_A1_PhaseI_Report.pdf
 ```
 
 ## Limitations (Phase I)
-- Intent classifier trained on ~190 synthetic utterances; English only; hold-out set is small (30).
+- Intent classifier trained on 217 synthetic utterances (incl. 31 Hinglish); hold-out set is small (46) and team-written.
 - Template responses; no free-text generation or document retrieval yet.
 - Single-user roles: "supervisor approval" is a yes/no in the same chat, not an authenticated role.
 - Courier/notification integrations are simulated.

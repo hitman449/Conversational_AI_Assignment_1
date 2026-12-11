@@ -12,7 +12,7 @@ Which craft is the order for? Options: Blue pottery vase, Dhokra brass figurine,
 
 **User:** dhokra
 
-_intent: unclear (0.21)_
+_intent: unclear (0.18)_
 
 ```
 How many pieces?
@@ -28,7 +28,7 @@ What is the due date? (e.g. 20 Dec, 2026-12-20, or 'in 10 days')
 
 **User:** 15 jan
 
-_intent: create_order (0.41)_
+_intent: create_order (0.40)_
 
 ```
 Please confirm the new order: 8 x Dhokra brass figurine, due 2027-01-15, customer WALK-IN. Create it? (yes/no)

@@ -20,7 +20,7 @@ Outstanding: QC 'Colour fastness test' after Dyeing not recorded; Stage 3 'Warpi
 
 **User:** colour fastness test passed
 
-_intent: record_qc (0.85) | context reused | status: SUCCESS_
+_intent: record_qc (0.84) | context reused | status: SUCCESS_
 
 ```
 (Using ORD-1002 from earlier in our conversation.)

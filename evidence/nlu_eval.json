@@ -15,10 +15,10 @@
       "pred": "complete_stage"
     }
   ],
-  "train_time_ms": 171.9,
+  "train_time_ms": 119.2,
   "parse_latency_ms": {
-    "median": 1.82,
-    "p95": 3.46,
+    "median": 1.91,
+    "p95": 3.68,
     "runs": 230
   },
   "report": {

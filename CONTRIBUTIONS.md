@@ -1,21 +1,33 @@
 # Individual contribution matrix - Group 68
 
-> Fill in names, registration numbers, commit IDs and video timestamps. Each member should commit
-> their own module from their own GitHub account so the history matches this table.
+Coordinator: Pratyush Praveen (2025AB05252). Video timestamps are filled in after the Stream recording is assembled.
+
+**Note on commit authorship:** all commits in this repository were made from Pratyush Praveen's GitHub account.
+The commits for modules 2-4 (`4df09c7`, `d51373b`, `6156197`) were implemented by Pratyush with AI assistance and are
+labelled with the module owner in the commit message. The module owners explain and run their modules in the video.
 
 | Member | Registration No. | Technical contribution (module) | Owned files / functions | Video timestamp | Demonstrated component | Repository evidence |
 |---|---|---|---|---|---|---|
-| Member 1 - Pratyush Praveen | 2025AB05252 | NLU: intent classifier, entity extraction, date parsing | `src/crafttrack/nlu.py` (`IntentClassifier`, `EntityExtractor`, `parse_date`, `NLU.parse`), `src/crafttrack/data/intents.json`, `tests/test_nlu.py`, `tests/data/nlu_holdout.json`, `scripts/evaluate_nlu.py` | [mm:ss-mm:ss] | Runs `scripts/evaluate_nlu.py`; shows entities for typo/ambiguous inputs | [commit] |
-| Member 2 - NAIB MOHAMMED ADIL | 2025AB05321 | Data layer: SQLite schema, repository, synthetic seed data, session persistence | `src/crafttrack/db.py`, `src/crafttrack/seed.py`, `src/crafttrack/config.py`, `docs/diagrams/datamodel.dot` | [mm:ss-mm:ss] | Seeds DB, inspects tables, shows state persisting across restart | [commit] |
-| Member 3 - Karthick S | 2025AA05226 | Rules engine (R1-R7) and tool layer with explicit execution statuses | `src/crafttrack/rules.py`, `src/crafttrack/tools.py`, `tests/test_rules_tools.py` | [mm:ss-mm:ss] | Blocked stage, failed QC rework, courier outage (`CRAFTTRACK_SIMULATE_OUTAGE=courier`) | [commit] |
-| Member 4 - LAD Tejas Kishore Veena | 2025AA05206 | Dialogue manager, response generation, Streamlit UI and CLI | `src/crafttrack/dialogue.py`, `src/crafttrack/nlg.py`, `app.py`, `cli.py`, `tests/test_dialogue.py`, `scripts/run_scenarios.py` | [mm:ss-mm:ss] | Multi-turn context, slot filling, confirmations, UI walkthrough | [commit] |
+| Member 1 - Pratyush Praveen (coordinator) | 2025AB05252 | NLU: intent classifier, entity extraction, date parsing, Hinglish support | `src/crafttrack/nlu.py` (`IntentClassifier`, `EntityExtractor`, `parse_date`, `NLU.parse`, `EXACT`), `src/crafttrack/data/intents.json`, `tests/test_nlu.py`, `tests/data/nlu_holdout.json`, `scripts/evaluate_nlu.py`, `scripts/nlu_demo.py` | [mm:ss-mm:ss] | `nlu_demo.py`, `evaluate_nlu.py`, Hinglish in CLI chat | `e14690b`, `7e13848` (author: Pratyush) |
+| Member 2 - NAIB MOHAMMED ADIL | 2025AB05321 | Data layer: SQLite schema, repository, synthetic seed data, session persistence, order history | `src/crafttrack/db.py` (`SCHEMA`, `insert_order`, `order_history`, `save_session`), `src/crafttrack/seed.py`, `src/crafttrack/config.py`, `tests/test_db.py` | [mm:ss-mm:ss] | Seeding, schema, `order_history`, persistence across restart | `4df09c7` (implemented and committed by Pratyush, AI-assisted) |
+| Member 3 - Karthick S | 2025AA05226 | Rules engine (R1-R8) and tool layer with explicit execution statuses | `src/crafttrack/rules.py` (`check_*`, `order_progress`, R8 in `check_material`), `src/crafttrack/tools.py` (`ActionStatus`, `Tools`), `tests/test_rules_tools.py` | [mm:ss-mm:ss] | Blocked stage, R8, two-step dispatch, courier outage | `d51373b` (implemented and committed by Pratyush, AI-assisted) |
+| Member 4 - LAD Tejas Kishore Veena | 2025AA05206 | Dialogue manager, response generation, Streamlit UI and CLI | `src/crafttrack/dialogue.py`, `src/crafttrack/nlg.py` (`qty_unit`), `app.py`, `cli.py`, `tests/test_dialogue.py`, `scripts/run_scenarios.py` | [mm:ss-mm:ss] | Multi-turn context, slot filling, confirmations, UI walkthrough | `6156197` (implemented and committed by Pratyush, AI-assisted) |
 
-## Challenge and resolution per member (fill in / adapt in your own words)
+## Technical challenge and resolution per module
 
-- **Member 1:** Order numbers and dates were being read as quantities ("20 Dec" -> 20 pieces, "ORD-1002" -> 1002). Resolved by masking order ids, customer refs and month-anchored date spans before quantity extraction; regression test `test_order_number_not_read_as_quantity`.
-- **Member 2:** Creating an order must copy the craft's stage template atomically; a partial insert would leave an order with no stages. Resolved with a single `with conn:` transaction in `insert_order` plus `CHECK` constraints (stock >= 0, qty > 0).
-- **Member 3:** The bot must never claim success for an external action. Resolved by the `ActionStatus` enum, two-step dispatch (PENDING_APPROVAL -> SIMULATED) and rollback to `ready_for_dispatch` when the courier tool is unavailable.
-- **Member 4:** A bare reply like "ORD-1002" to "Which order?" was classified as a new `order_status` request and abandoned the open task. Resolved in `_fills_missing`: a short message that answers the open slot continues the frame; test `test_N1_unknown_order_recovers`.
+- **Member 1 (NLU, Pratyush):** Adding 16 Hinglish/informal hold-out sentences dropped intent accuracy from 100% to 82.6%
+  (test `test_holdout_intent_accuracy` failed), and one-word replies such as "haan"/"nahi" were not understood, so
+  confirmations broke. Resolved with 31 Hinglish training examples and exact-match rules for short replies
+  (a statistical model is unreliable on one-word input). Accuracy 0.957 on 46 sentences (commit `e14690b`).
+- **Member 2 (Data):** Building one chronological timeline from three tables with different columns, where QC notes may be empty.
+  Resolved with a `UNION ALL ... ORDER BY ts` query using `COALESCE/NULLIF`; test in a separate file `tests/test_db.py`.
+  Earlier design point: `insert_order` copies the stage template in one transaction so an order never exists without stages.
+- **Member 3 (Rules/Tools):** The new rule (R8) had to block material logging during rework and be explainable before any
+  write, so it lives in `rules.check_material` (called by the tool layer first); a passing re-inspection lifts it.
+  Earlier design point: `ActionStatus` + rollback on courier outage so the bot never claims false success.
+- **Member 4 (Dialogue/UI):** Streamlit reruns the script on every interaction, so the example buttons and the chat box feed one
+  handler (`chat_input(...) or clicked`); pluralising only countable units avoids "kgs".
+  Earlier design point: a bare "ORD-1002" answering "Which order?" continues the open task (`_fills_missing`).
 
 ## AI assistance disclosure
 See `docs/AI_ASSISTANCE.md`.

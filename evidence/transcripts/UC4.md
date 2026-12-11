@@ -29,7 +29,7 @@ Which material was used? Approved for this craft: natural dye, silk yarn, zari t
 
 **User:** zari thread
 
-_intent: check_stock (0.36) | context reused_
+_intent: check_stock (0.38) | context reused_
 
 ```
 (Using ORD-1002 from earlier in our conversation.)
@@ -48,7 +48,7 @@ Warning: stock is now 1 spool, at or below reorder level.
 
 **User:** used 3 spools of zari thread
 
-_intent: log_material (0.87) | context reused | status: FAILED_
+_intent: log_material (0.88) | context reused | status: FAILED_
 
 ```
 (Using ORD-1002 from earlier in our conversation.)
