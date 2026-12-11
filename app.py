@@ -84,7 +84,11 @@ with chat_col:
             if m.get("meta"):
                 st.caption(m["meta"])
 
-    if prompt := st.chat_input("Ask about an order, a stage, a quality check or materials..."):
+    examples = ["status of ORD-1002", "colour fastness test passed", "which orders have missing steps", "dispatch ORD-1003"]
+    cols = st.columns(len(examples))
+    clicked = next((ex for c, ex in zip(cols, examples) if c.button(ex, use_container_width=True)), None)
+
+    if prompt := (st.chat_input("Ask about an order, a stage, a quality check or materials...") or clicked):
         st.session_state.messages.append({"role": "user", "content": prompt})
         reply = dm.handle(prompt)
         meta = f"intent: {reply.intent} ({reply.confidence:.2f})" + (" | context reused" if reply.context_used else "")

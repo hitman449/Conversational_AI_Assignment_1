@@ -424,9 +424,9 @@ class DialogueManager:
                 extra.append("Order moved to 'rework_required'. Record a new passing check after rework.")
             return "\n" + "\n".join(extra) if extra else ""
         if action == "log_material" and res.data.get("low_stock"):
-            return f"\nWarning: stock is now {res.data['remaining']:g} {res.data['unit']}, at or below reorder level."
+            return f"\nWarning: stock is now {nlg.qty_unit(res.data['remaining'], res.data['unit'])}, at or below reorder level."
         if action == "log_material":
-            return f"\nRemaining stock: {res.data['remaining']:g} {res.data['unit']}."
+            return f"\nRemaining stock: {nlg.qty_unit(res.data['remaining'], res.data['unit'])}."
         if action == "create_order":
             p = res.data["progress"]
             return f"\nFirst stage: '{p['next_stage']['stage']}'. I'll use {p['order_id']} for follow-up questions."

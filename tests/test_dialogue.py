@@ -122,3 +122,8 @@ def test_N8_cancel_mid_slot_filling(dm):
 def test_N9_repeated_unclear_answers_drop_task(dm):
     r = say(dm, "create a new order", "blah", "blah blah")
     assert "didn't get that" in r[1].text and "dropped that request" in r[2].text
+
+
+def test_N10_units_pluralised_in_stock_reply(dm):
+    r = dm.handle("used 1 spool of zari thread on ORD-1002")
+    assert r.statuses == ["SUCCESS"] and "4 spools" in r.text

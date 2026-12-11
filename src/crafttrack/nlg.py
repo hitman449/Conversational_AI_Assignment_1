@@ -29,6 +29,14 @@ HELP_TEXT = (
 )
 
 
+def qty_unit(qty: float, unit: str) -> str:
+    """'4 spools', '1 spool', '2.5 kg' - pluralise countable units, never abbreviations like kg/ml/g."""
+    countable = {"spool", "sheet", "piece", "litre"}
+    if unit in countable and qty != 1:
+        unit += "s"
+    return f"{qty:g} {unit}"
+
+
 def render_action(r: ActionResult) -> str:
     lines = [f"{STATUS_TAG[r.status]} {r.message}"]
     for reason in r.reasons:
