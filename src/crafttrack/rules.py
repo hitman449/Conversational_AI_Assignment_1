@@ -13,6 +13,7 @@ R4  Material must be approved for the order's craft and stock must cover the qua
 R5  Dispatch requires every stage done and every checkpoint's latest result = pass.
 R6  Dispatched / pending-approval orders are frozen for production changes.
 R7  New orders: known craft, quantity 1-500, due date not in the past.
+R8  No material may be logged while an order is in rework after a failed QC.
 """
 
 from __future__ import annotations
@@ -160,6 +161,8 @@ def check_material(conn, order_id: str, material: str, qty: float) -> RuleResult
         return RuleResult(False, [f"Order {order_id} does not exist."])
     if (msg := _frozen(p)):
         return RuleResult(False, [msg])
+    if p["status"] == "rework_required":
+        return RuleResult(False, [f"{order_id} is in 'rework_required' after a failed QC; record a passing re-inspection before logging more material (R8)."])
     mat = db.get_material(conn, material)
     if mat is None:
         return RuleResult(False, [f"Unknown material '{material}'."])

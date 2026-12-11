@@ -95,3 +95,10 @@ def test_unavailable_courier_tool_fails_gracefully(conn, monkeypatch):
     res = t.approve_dispatch("ORD-1003")
     assert res.status == ActionStatus.FAILED and "NOT completed" in res.message
     assert db.get_order(conn, "ORD-1003")["status"] == "ready_for_dispatch"   # rolled back
+
+
+def test_r8_no_material_logging_during_rework(conn):
+    r = rules.check_material(conn, "ORD-1004", "handmade paper", 1)
+    assert not r.ok and any("R8" in x for x in r.reasons)
+    Tools(conn, "t").record_qc("ORD-1004", 4, "pass", "joints reglued")
+    assert rules.check_material(conn, "ORD-1004", "handmade paper", 1).ok
